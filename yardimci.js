@@ -31,6 +31,22 @@ export function durumYaz(m, b = new Date()) {
   if (f === 1) return 'Yarın ara';
   return f >= 7 ? `${Math.round(f / 7)} hafta sonra ara` : `${f} gün sonra ara`;
 }
+// Yenile butonunun hâli. sure: istekten bu yana geçen dakika.
+export function yenilemeHali(y, b = new Date()) {
+  if (!y) return null;
+  const t = (x) => (x ? new Date(x).getTime() : 0);
+  const saat = (x) => {
+    const z = new Date(x), s = `${iki(z.getHours())}.${iki(z.getMinutes())}`;
+    return gunYaz(z) === gunYaz(b) ? s : `${z.toLocaleDateString('tr-TR', { day: 'numeric', month: 'long' })} ${s}`;
+  };
+  if (t(y.istendi) > t(y.bitti)) {
+    const sure = (b - t(y.istendi)) / 6e4, basladi = t(y.basladi) >= t(y.istendi);
+    if (!basladi && sure > 3) return { mesgul: false, metin: 'Bilgisayar yanıt vermedi. Claude açık olmalı.' };
+    if (sure > 25) return { mesgul: false, metin: 'Yenileme yarım kaldı, tekrar deneyin.' };
+    return { mesgul: true, metin: basladi ? 'Instagram okunuyor' : 'Yenileme istendi' };
+  }
+  return { mesgul: false, metin: y.bitti ? `Son yenileme ${saat(y.bitti)}${y.sonuc ? ', ' + y.sonuc : ''}` : '' };
+}
 export const etiketYaz = (m, b) => [durumYaz(m, b), ...m.etiketler];
 export const renk = (m) => DURUMLAR[m.durum].renk;
 

@@ -27,9 +27,13 @@ function sunucu() {
     },
     ekle: (liste) => al(sb.from('musteriler').insert(liste).select()),
     guncelle: (id, alanlar) => al(sb.from('musteriler').update(alanlar).eq('id', id).select().single()),
-    dinle({ musteri, baglanti }) {
+    // Yenile butonu: istek ortak sunucuya yazılır, bilgisayardaki Claude görüp Instagram'ı okur.
+    yenileme: () => al(sb.from('yenileme').select('*').single()),
+    yenilemeYaz: (alanlar) => al(sb.from('yenileme').update(alanlar).eq('id', 1).select().single()),
+    dinle({ musteri, yenileme, baglanti }) {
       sb.channel('takip')
         .on('postgres_changes', { event: '*', schema: 'public', table: 'musteriler' }, (o) => o.new?.id && musteri(o.new))
+        .on('postgres_changes', { event: 'UPDATE', schema: 'public', table: 'yenileme' }, (o) => yenileme(o.new))
         .subscribe((d) => baglanti(d === 'SUBSCRIBED'));
     },
   };
@@ -44,6 +48,7 @@ function deneme() {
     deneme: true,
     oturum: async () => true,
     musteriler: async () => oku(),
+    yenileme: async () => null,
     async ekle(liste) {
       const yeni = liste.map((m) => ({
         id: crypto.randomUUID(), instagram: '', ad: '', telefon: '', durum: 'fiyat_sordu', ara_tarih: null, etiketler: [], ozet: '', notlar: '',

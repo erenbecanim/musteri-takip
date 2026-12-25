@@ -1,12 +1,12 @@
 import { veri, sunucuVar } from './veri.js';
 import {
   DURUMLAR, gunYaz, gunSonra, durumYaz, renk, sirala, telefonDuzelt, telefonGoster, instagramDuzelt,
-  isim, aramayaUyar, etiketAyir, adet, adetYaz, sayim, kayitTemizle, csv,
+  yenilemeHali, isim, aramayaUyar, etiketAyir, adet, adetYaz, sayim, kayitTemizle, csv,
 } from './yardimci.js';
 
 const $ = (id) => document.getElementById(id);
 const k = (s) => String(s ?? '').replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[c]);
-const d = { musteriler: new Map(), sorgu: '', acik: null, bagli: false };
+const d = { musteriler: new Map(), sorgu: '', acik: null, bagli: false, yenileme: null };
 const liste = () => [...d.musteriler.values()].filter((m) => !m.silindi);
 
 // ---------- Bildirim ve hata ----------
@@ -77,9 +77,18 @@ const yerlestir = (m) => {
   const eski = d.musteriler.get(m.id);
   if (!eski || new Date(m.guncelleme) >= new Date(eski.guncelleme)) d.musteriler.set(m.id, m);
 };
+function yenilemeCiz() {
+  const h = yenilemeHali(d.yenileme);
+  $('yenile').hidden = !h;
+  $('yenile').disabled = Boolean(h?.mesgul);
+  $('yenile').classList.toggle('doner', Boolean(h?.mesgul));
+  $('sonYenileme').textContent = h?.metin || '';
+}
 async function yenile() {
-  d.musteriler = new Map((await veri.musteriler()).map((m) => [m.id, m]));
-  ciz();
+  const [m, y] = await Promise.all([veri.musteriler(), veri.yenileme().catch(() => d.yenileme)]);
+  d.musteriler = new Map(m.map((x) => [x.id, x]));
+  d.yenileme = y;
+  yenilemeCiz(); ciz();
 }
 async function degistir(id, alanlar) {
   try { yerlestir(await veri.guncelle(id, alanlar)); ciz(); return true; } catch (h) { bildir(hataMetni(h)); return false; }
@@ -192,6 +201,11 @@ document.addEventListener('click', (e) => {
 });
 $('ekle').onclick = () => musteriFormu();
 $('menu').onclick = menu;
+$('yenile').onclick = async () => {
+  $('yenile').disabled = true;
+  try { d.yenileme = await veri.yenilemeYaz({ istendi: new Date().toISOString() }); } catch (h) { bildir(hataMetni(h)); }
+  yenilemeCiz();
+};
 $('ara').oninput = (e) => { d.sorgu = e.target.value; ciz(); };
 $('girisForm').onsubmit = async (e) => {
   e.preventDefault();
@@ -211,10 +225,12 @@ async function basla() {
   const dene = () => yenile().catch(() => {});
   veri.dinle({
     musteri: (m) => { yerlestir(m); ciz(); },
+    yenileme: (y) => { d.yenileme = y; yenilemeCiz(); },
     yenile: dene,
     // Bağlantı her kurulduğunda arada kaçan değişiklikleri topla.
     baglanti: (v) => { d.bagli = v; ciz(); if (v && !veri.deneme) dene(); },
   });
+  setInterval(yenilemeCiz, 20000);
   document.addEventListener('visibilitychange', () => { if (!document.hidden) dene(); });
 }
 if ('serviceWorker' in navigator && sunucuVar) navigator.serviceWorker.register('sw.js').catch(() => {});
