@@ -56,7 +56,24 @@ function kart(m) {
     <div class="isler"><button data-is="not">Not ekle</button><button data-is="duzenle">Düzenle</button><button data-is="sil" class="tehlike">Sil</button></div>
   </div>`;
 }
-function ciz() {
+// Sırası değişen satırlar yeni yerine kayar. Ekran dışına giden satır, ekranın kenarına kadar kayar.
+function kaydir(once, giden) {
+  const H = innerHeight;
+  for (const li of $('liste').querySelectorAll('li')) {
+    const r = li.getBoundingClientRect(), kenar = (y) => Math.max(-r.height - 20, Math.min(H + 20, y));
+    if (!once.has(li.id)) continue;
+    const bas = kenar(once.get(li.id)), son = kenar(r.top);
+    if (Math.abs(bas - son) < 1) continue;
+    const one = li.id === 'm-' + giden;
+    li.classList.add('kayar'); li.classList.toggle('one', one);
+    li.animate([{ transform: `translateY(${bas - r.top}px)` }, { transform: `translateY(${son - r.top}px)` }], { duration: one ? 650 : 450, easing: 'cubic-bezier(.3,.7,.2,1)' })
+      .onfinish = () => li.classList.remove('kayar', 'one');
+  }
+}
+// giden: durumu değişen kişi. Verilirse yer değişimi animasyonla gösterilir.
+function ciz(giden) {
+  const once = giden && !matchMedia('(prefers-reduced-motion: reduce)').matches
+    && new Map([...$('liste').querySelectorAll('li')].map((li) => [li.id, li.getBoundingClientRect().top]));
   const hepsi = liste(), s = sirala(hepsi).filter((m) => aramayaUyar(m, d.sorgu));
   const t = sayim(hepsi);
   $('sayim').textContent = `${t.kisi} kişi, ${t.alacak} alacak, ${t.siparis.toLocaleString('tr-TR')} lamba sipariş`;
@@ -70,12 +87,15 @@ function ciz() {
   };
   $('liste').innerHTML = bolum('Dönülecekler', 'yesil') + bolum('Uğraşmayın', 'gri')
     || `<p class="bos">${hepsi.length ? 'Bu aramaya uyan kimse yok.' : 'Liste boş.'}</p>`;
+  if (once) kaydir(once, giden);
 }
 
 const yerlestir = (m) => {
   // Geç gelen eski bir canlı mesaj, yeni kaydın üstüne yazmasın.
   const eski = d.musteriler.get(m.id);
-  if (!eski || new Date(m.guncelleme) >= new Date(eski.guncelleme)) d.musteriler.set(m.id, m);
+  const yeni = !eski || new Date(m.guncelleme) - new Date(eski.guncelleme);
+  if (yeni === true || yeni >= 0) d.musteriler.set(m.id, m);
+  return yeni === true || yeni > 0;
 };
 function yenilemeCiz() {
   const h = yenilemeHali(d.yenileme);
@@ -91,7 +111,7 @@ async function yenile() {
   yenilemeCiz(); ciz();
 }
 async function degistir(id, alanlar) {
-  try { yerlestir(await veri.guncelle(id, alanlar)); ciz(); return true; } catch (h) { bildir(hataMetni(h)); return false; }
+  try { if (yerlestir(await veri.guncelle(id, alanlar))) ciz(id); return true; } catch (h) { bildir(hataMetni(h)); return false; }
 }
 
 // ---------- Pencereler ----------
@@ -149,7 +169,7 @@ function aldiFormu(m) {
     const n = Number(f.n.value);
     if (!Number.isInteger(n) || n < 1 || n > 100000) return 'Lamba sayısını yazın.';
     yerlestir(await veri.guncelle(m.id, { durum: 'aldi', ara_tarih: null, etiketler: adetYaz(d.musteriler.get(m.id), n) }));
-    ciz(); return '';
+    ciz(m.id); return '';
   });
 }
 function menu() {
@@ -224,7 +244,7 @@ async function basla() {
   kurulu = true;
   const dene = () => yenile().catch(() => {});
   veri.dinle({
-    musteri: (m) => { yerlestir(m); ciz(); },
+    musteri: (m) => { if (yerlestir(m)) ciz(m.id); },
     yenileme: (y) => { d.yenileme = y; yenilemeCiz(); },
     yenile: dene,
     // Bağlantı her kurulduğunda arada kaçan değişiklikleri topla.

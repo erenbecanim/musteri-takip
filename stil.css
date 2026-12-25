@@ -34,6 +34,7 @@ header input { margin: 0; }
 .bos { padding: 48px 16px; text-align: center; color: var(--soluk); }
 
 li { border-top: 1px solid var(--cizgi); }
+.kayar { position: relative; background: var(--zemin); } .one { z-index: 1; box-shadow: 0 6px 24px rgb(0 0 0 / .28); }
 .satir { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 4px 14px; width: 100%; min-height: 56px; padding: 10px 16px; border: 0; border-radius: 0; background: none; text-align: left; }
 .satir:focus-visible { outline-offset: -3px; }
 .no { min-width: 34px; font-size: 15px; font-weight: 700; color: var(--soluk); font-variant-numeric: tabular-nums; } .isim { flex: 1; min-width: 40%; font-size: 17px; overflow-wrap: anywhere; } .isim em { margin-left: 8px; font-style: normal; font-size: 13px; color: var(--yesil); }
