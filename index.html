@@ -1,0 +1,38 @@
+<!doctype html>
+<html lang="tr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Müşteri Takip</title>
+<meta name="robots" content="noindex, nofollow">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; connect-src 'self' https://*.supabase.co wss://*.supabase.co; img-src 'self' data:; object-src 'none'; base-uri 'none'; form-action 'none'">
+<meta name="apple-mobile-web-app-title" content="Müşteriler">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="ikon/ikon-192.png">
+<link rel="apple-touch-icon" href="ikon/ikon-180.png">
+<link rel="stylesheet" href="stil.css">
+</head>
+<body>
+<main id="giris" hidden>
+  <form id="girisForm">
+    <img src="ikon/ikon-192.png" alt="" width="64" height="64">
+    <h1>Müşteri Takip</h1>
+    <label>Ortak şifre<input id="gSifre" type="password" autocomplete="current-password" required></label>
+    <p class="hata" id="gHata" role="alert"></p>
+    <button class="ana">Giriş yap</button>
+  </form>
+</main>
+<main id="uygulama" hidden>
+  <header>
+    <div class="ust"><div class="baslik"><h1>Müşteriler</h1><p id="sayim"></p></div><button id="ekle" class="ana">Ekle</button><button id="menu"><span id="baglanti"></span>Menü</button></div>
+    <input id="ara" type="search" placeholder="İsim, numara ya da etiket ara" aria-label="Müşteri ara" autocomplete="off">
+    <p id="serit" hidden></p>
+  </header>
+  <div id="liste"></div>
+</main>
+<dialog id="pencere"></dialog>
+<div id="bildirim" role="status" aria-live="polite"></div>
+<script src="lib/supabase.js"></script>
+<script type="module" src="uygulama.js"></script>
+</body>
+</html>
