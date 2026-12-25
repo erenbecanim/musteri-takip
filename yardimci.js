@@ -3,6 +3,7 @@
 // Sıra aynı zamanda önem sırasıdır. renk: yesil = dönülecek, gri = uğraşılmayacak
 export const DURUMLAR = {
   alacak: { ad: 'Alacak', renk: 'yesil' },
+  alabilir: { ad: 'Alabilir', renk: 'yesil' },
   aranacak: { ad: 'Aranacak', renk: 'yesil' },
   yazilacak: { ad: 'Mesaj yazılacak', renk: 'yesil' },
   acmadi: { ad: 'Açmadı', renk: 'yesil' },
