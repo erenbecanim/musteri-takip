@@ -27,7 +27,8 @@ function sunucu() {
     },
     ekle: (liste) => al(sb.from('musteriler').insert(liste).select()),
     guncelle: (id, alanlar) => al(sb.from('musteriler').update(alanlar).eq('id', id).select().single()),
-    // Yenile butonu: istek ortak sunucuya yazılır, bilgisayardaki Claude görüp Instagram'ı okur.
+    // Yenile butonu: Instagram'ı sunucudaki "yenile" işlevi okur (kurulum/yenile/index.ts).
+    async yenileBasla() { const { error } = await sb.functions.invoke('yenile', { method: 'POST' }); if (error) throw error; },
     yenileme: () => al(sb.from('yenileme').select('*').single()),
     yenilemeYaz: (alanlar) => al(sb.from('yenileme').update(alanlar).eq('id', 1).select().single()),
     dinle({ musteri, yenileme, baglanti }) {

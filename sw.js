@@ -1,5 +1,5 @@
 // Uygulama dosyalarını saklar ki bağlantı zayıfken de açılsın. Müşteri verisi burada tutulmaz.
-const DEPO = 'takip-6';
+const DEPO = 'takip-7';
 self.addEventListener('install', () => self.skipWaiting());
 self.addEventListener('activate', (e) => e.waitUntil(
   caches.keys().then((k) => Promise.all(k.filter((a) => a.startsWith('takip-') && a !== DEPO).map((a) => caches.delete(a)))).then(() => clients.claim())));

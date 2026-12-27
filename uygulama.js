@@ -223,7 +223,12 @@ $('ekle').onclick = () => musteriFormu();
 $('menu').onclick = menu;
 $('yenile').onclick = async () => {
   $('yenile').disabled = true;
-  try { d.yenileme = await veri.yenilemeYaz({ istendi: new Date().toISOString() }); } catch (h) { bildir(hataMetni(h)); }
+  try {
+    d.yenileme = await veri.yenilemeYaz({ istendi: new Date().toISOString() });
+    yenilemeCiz();
+    await veri.yenileBasla();
+    await yenile();
+  } catch (h) { bildir(hataMetni(h)); }
   yenilemeCiz();
 };
 $('ara').oninput = (e) => { d.sorgu = e.target.value; ciz(); };

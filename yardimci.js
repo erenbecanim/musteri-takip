@@ -42,8 +42,8 @@ export function yenilemeHali(y, b = new Date()) {
   };
   if (t(y.istendi) > t(y.bitti)) {
     const sure = (b - t(y.istendi)) / 6e4, basladi = t(y.basladi) >= t(y.istendi);
-    if (!basladi && sure > 3) return { mesgul: false, metin: 'Bilgisayar yanıt vermedi. Claude açık olmalı.' };
-    if (sure > 25) return { mesgul: false, metin: 'Yenileme yarım kaldı, tekrar deneyin.' };
+    if (!basladi && sure > 1) return { mesgul: false, metin: 'Sunucu yanıt vermedi, tekrar deneyin.' };
+    if (sure > 4) return { mesgul: false, metin: 'Yenileme yarım kaldı, tekrar deneyin.' };
     return { mesgul: true, metin: basladi ? 'Instagram okunuyor' : 'Yenileme istendi' };
   }
   return { mesgul: false, metin: y.bitti ? `Son yenileme ${saat(y.bitti)}${y.sonuc ? ', ' + y.sonuc : ''}` : '' };
